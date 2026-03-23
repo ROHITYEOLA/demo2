@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Browse Flats – FlatMate</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .browse-layout { display:grid; grid-template-columns:280px 1fr; gap:28px; max-width:1200px; margin:0 auto; padding:40px 5% 60px; }
+
+    /* FILTERS SIDEBAR */
+    .filters-sidebar { position:sticky; top:80px; height:fit-content; }
+    .filter-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:16px; }
+    .filter-card h4 { font-size:0.88rem; font-weight:600; color:var(--navy-dark); margin-bottom:14px; }
+    .filter-option { display:flex; align-items:center; gap:10px; margin-bottom:10px; cursor:pointer; }
+    .filter-option input[type=checkbox] { accent-color:var(--teal); width:15px; height:15px; }
+    .filter-option label { font-size:0.85rem; color:var(--text); cursor:pointer; }
+    .filter-option span { margin-left:auto; font-size:0.75rem; color:var(--muted); }
+    .range-wrap { padding:4px 0; }
+    .range-input { width:100%; accent-color:var(--teal); }
+    .range-labels { display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-top:6px; }
+    .filter-actions { display:flex; gap:8px; margin-top:4px; }
+
+    /* LISTINGS MAIN */
+
+    .listings-topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; flex-wrap:wrap; gap:12px; }
+    .listings-topbar h2 { font-size:1.1rem; color:var(--navy-dark); font-family:'DM Sans',sans-serif; }
+    .listings-topbar h2 span { color:var(--muted); font-weight:400; }
+    .sort-select { border:1px solid var(--border); border-radius:99px; padding:7px 14px; font-size:0.82rem; color:var(--text); background:var(--white); cursor:pointer; font-family:'DM Sans',sans-serif; outline:none; }
+    .view-toggle { display:flex; gap:4px; }
+    .view-btn { width:32px; height:32px; border:1px solid var(--border); border-radius:8px; background:var(--white); display:grid; place-items:center; cursor:pointer; }
+    .view-btn.active { background:var(--navy); border-color:var(--navy); }
+    .view-btn svg { width:14px; height:14px; stroke:var(--muted); fill:none; stroke-width:1.8; }
+    .view-btn.active svg { stroke:#fff; }
+
+    /* SEARCH BAR ON BROWSE */
+    .browse-search { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm); display:flex; align-items:center; gap:10px; padding:10px 16px; margin-bottom:22px; }
+    .browse-search svg { width:16px; height:16px; stroke:var(--muted); fill:none; stroke-width:2; flex-shrink:0; }
+    .browse-search input { flex:1; border:none; outline:none; font-family:'DM Sans',sans-serif; font-size:0.9rem; background:transparent; }
+
+    /* TAGS */
+    .active-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .filter-tag { display:inline-flex; align-items:center; gap:6px; background:var(--teal-light); color:var(--teal); border-radius:99px; padding:5px 12px; font-size:0.78rem; font-weight:500; cursor:pointer; }
+    .filter-tag::after { content:'×'; font-size:1rem; }
+
+    /* LISTING CARDS */
+    .listings-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+    .listing-card {
+      background:var(--white); border-radius:var(--radius); border:1px solid var(--border);
+      overflow:hidden; transition:box-shadow .25s, transform .25s; cursor:pointer;
+    }
+    .listing-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+    .listing-img { height:180px; position:relative; overflow:hidden; }
+    .listing-img .ph { width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.6rem; }
+    .listing-img .ph.c1{background:linear-gradient(135deg,#d4e1eb,#9bbcce);}
+    .listing-img .ph.c2{background:linear-gradient(135deg,#e8d5c0,#c8a97a);}
+    .listing-img .ph.c3{background:linear-gradient(135deg,#c5d8c8,#7aac80);}
+    .listing-img .ph.c4{background:linear-gradient(135deg,#ddd4eb,#9b8cce);}
+    .listing-img .ph.c5{background:linear-gradient(135deg,#ebd4d4,#ce8c8c);}
+    .listing-img .ph.c6{background:linear-gradient(135deg,#d4ebe8,#8ccec8);}
+    .listing-badge-wrap { position:absolute;top:12px;left:12px;display:flex;gap:6px; }
+    .listing-badge { background:var(--white);border-radius:99px;padding:4px 10px;font-size:0.7rem;font-weight:600;color:var(--navy); }
+    .listing-fav { position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--white);display:grid;place-items:center;cursor:pointer;transition:background .2s; }
+    .listing-fav:hover { background:var(--navy); }
+    .listing-fav svg { width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.8; }
+    .listing-fav:hover svg { stroke:#fff; }
+    .listing-body { padding:16px; }
+    .listing-title { font-weight:600;font-size:0.92rem;color:var(--navy-dark);margin-bottom:4px; }
+    .listing-loc { font-size:0.78rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px; }
+    .listing-loc svg { width:11px;height:11px;stroke:var(--muted);fill:none;stroke-width:2; }
+    .listing-amenities { display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px; }
+    .amenity-tag { background:var(--cream);border-radius:6px;padding:3px 8px;font-size:0.7rem;color:var(--muted); }
+    .listing-meta { display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border); }
+    .listing-price { font-weight:700;font-size:0.95rem;color:var(--navy); }
+    .listing-price span { font-size:0.72rem;font-weight:400;color:var(--muted); }
+    .listing-cta { font-size:0.78rem;color:var(--teal);font-weight:500;text-decoration:none; }
+
+    /* PAGINATION */
+    .pagination { display:flex;justify-content:center;gap:8px;margin-top:36px; }
+    .page-btn { width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--white);display:grid;place-items:center;cursor:pointer;font-size:0.85rem;color:var(--text);font-family:'DM Sans',sans-serif; }
+    .page-btn.active { background:var(--navy);color:#fff;border-color:var(--navy); }
+    .page-btn:hover:not(.active) { border-color:var(--teal);color:var(--teal); }
+
+    @media(max-width:900px){
+      .browse-layout{grid-template-columns:1fr;}
+      .filters-sidebar{position:static;}
+      .listings-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<!-- PAGE BANNER -->
+<div class="page-banner" style="padding:36px 5%;">
+  <div style="max-width:1200px;margin:0 auto;">
+    <span class="eyebrow" style="color:rgba(255,255,255,0.5);">Explore</span>
+    <h1>Browse Flats</h1>
+    <p>Find your perfect space across top cities in India</p>
+  </div>
+</div>
+
+<div class="browse-layout">
+  <!-- SIDEBAR FILTERS -->
+  <aside class="filters-sidebar">
+    <div class="filter-card">
+      <h4>Budget (per month)</h4>
+      <div class="range-wrap">
+        <input type="range" class="range-input" min="2000" max="50000" value="20000" id="budgetRange" oninput="document.getElementById('budgetVal').textContent='₹'+parseInt(this.value).toLocaleString()"/>
+        <div class="range-labels"><span>₹2,000</span><span id="budgetVal">₹20,000</span></div>
+      </div>
+    </div>
+    <div class="filter-card">
+      <h4>Room Type</h4>
+      <div class="filter-option"><input type="checkbox" id="single" checked/><label for="single">Single Room</label><span>142</span></div>
+      <div class="filter-option"><input type="checkbox" id="shared"/><label for="shared">Shared Room</label><span>89</span></div>
+      <div class="filter-option"><input type="checkbox" id="fullflat"/><label for="fullflat">Full Flat</label><span>56</span></div>
+      <div class="filter-option"><input type="checkbox" id="pg"/><label for="pg">PG / Hostel</label><span>34</span></div>
+    </div>
+    <div class="filter-card">
+      <h4>Preferred For</h4>
+      <div class="filter-option"><input type="checkbox" id="boys" checked/><label for="boys">Boys</label></div>
+      <div class="filter-option"><input type="checkbox" id="girls"/><label for="girls">Girls</label></div>
+      <div class="filter-option"><input type="checkbox" id="any"/><label for="any">Any Gender</label></div>
+    </div>
+    <div class="filter-card">
+      <h4>Amenities</h4>
+      <div class="filter-option"><input type="checkbox" id="wifi" checked/><label for="wifi">WiFi</label></div>
+      <div class="filter-option"><input type="checkbox" id="ac"/><label for="ac">AC</label></div>
+      <div class="filter-option"><input type="checkbox" id="parking"/><label for="parking">Parking</label></div>
+      <div class="filter-option"><input type="checkbox" id="laundry"/><label for="laundry">Laundry</label></div>
+      <div class="filter-option"><input type="checkbox" id="gym"/><label for="gym">Gym</label></div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="showToast('Filters applied!')">Apply</button>
+      <button class="btn btn-outline btn-sm" onclick="showToast('Filters cleared!')">Reset</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="listings-main">
+    <div class="browse-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search by area, locality…"/>
+    </div>
+
+    <div class="active-filters">
+      <span class="filter-tag" onclick="this.remove()">Single Room</span>
+      <span class="filter-tag" onclick="this.remove()">Boys</span>
+      <span class="filter-tag" onclick="this.remove()">WiFi</span>
+    </div>
+
+    <div class="listings-topbar">
+      <h2>321 flats found <span>in all cities</span></h2>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <select class="sort-select"><option>Sort: Newest First</option><option>Price: Low to High</option><option>Price: High to Low</option><option>Most Popular</option></select>
+        <div class="view-toggle">
+          <div class="view-btn active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+          <div class="view-btn"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="listings-grid" id="listingsGrid">
+      <!-- Cards generated by JS -->
+    </div>
+
+    <div class="pagination">
+      <div class="page-btn">‹</div>
+      <div class="page-btn active">1</div>
+      <div class="page-btn">2</div>
+      <div class="page-btn">3</div>
+      <div class="page-btn">…</div>
+      <div class="page-btn">12</div>
+      <div class="page-btn">›</div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/components.js"></script>
+<script src="js/animations.js"></script>
+<script>
+const listings = [
+  {title:'Furnished Studio Near Tech Park',loc:'Hinjewadi, Pune',price:'8,500',sharing:'1 Sharing',gender:'Boys Only',amenities:['WiFi','AC','Parking'],color:'c1',emoji:'🛋️'},
+  {title:'Spacious 2BHK with Balcony',loc:'Andheri West, Mumbai',price:'14,000',sharing:'2 Sharing',gender:'Any Gender',amenities:['WiFi','Laundry','Gym'],color:'c2',emoji:'🏠'},
+  {title:'Quiet Room in Gated Society',loc:'Koramangala, Bengaluru',price:'11,000',sharing:'Single',gender:'Girls Only',amenities:['WiFi','AC'],color:'c3',emoji:'🌿'},
+  {title:'Budget-Friendly PG Near Metro',loc:'Malviya Nagar, Delhi',price:'6,500',sharing:'3 Sharing',gender:'Boys Only',amenities:['WiFi','Meals'],color:'c4',emoji:'🚇'},
+  {title:'Premium Flat in IT Corridor',loc:'Madhapur, Hyderabad',price:'18,000',sharing:'2 Sharing',gender:'Any Gender',amenities:['WiFi','AC','Gym','Parking'],color:'c5',emoji:'💼'},
+  {title:'Cozy Room with Garden View',loc:'Viman Nagar, Pune',price:'9,200',sharing:'Single',gender:'Girls Only',amenities:['WiFi','Laundry'],color:'c6',emoji:'🌸'},
+];
+
+const grid = document.getElementById('listingsGrid');
+listings.forEach((l,i) => {
+  grid.innerHTML += `
+  <div class="listing-card fade-up ${i<2?'':'delay-'+(i%4)}" onclick="window.location='listing-detail.html'">
+    <div class="listing-img">
+      <div class="ph ${l.color}">${l.emoji}</div>
+      <div class="listing-badge-wrap"><span class="listing-badge">${l.sharing}</span></div>
+      <div class="listing-fav" onclick="event.stopPropagation();this.querySelector('svg').style.fill=this.querySelector('svg').style.fill?'':'#1a3557'">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+    </div>
+    <div class="listing-body">
+      <div class="listing-title">${l.title}</div>
+      <div class="listing-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${l.loc}</div>
+      <div class="listing-amenities">${l.amenities.map(a=>`<span class="amenity-tag">${a}</span>`).join('')}</div>
+      <div class="listing-meta">
+        <div class="listing-price">₹${l.price} <span>/month</span></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-teal" style="font-size:0.7rem;padding:3px 8px;">${l.gender}</span>
+          <a class="listing-cta" href="listing-detail.html">View →</a>
+        </div>
+      </div>
+    </div>
+  </div>`;
+});
+</script>
+</body>
+</html>

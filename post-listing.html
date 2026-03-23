@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Post – FlatMate</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .post-page { max-width:760px; margin:0 auto; padding:48px 5% 80px; }
+    .post-steps { display:flex; gap:0; margin-bottom:40px; }
+    .post-step {
+      flex:1; text-align:center; padding:14px 8px;
+      border-bottom:2px solid var(--border);
+      font-size:0.82rem; color:var(--muted); cursor:pointer; transition:all .2s;
+    }
+    .post-step.active { border-color:var(--teal); color:var(--teal); font-weight:600; }
+    .post-step.done { border-color:var(--navy); color:var(--navy); }
+    .post-step .step-n { width:28px;height:28px;border-radius:50%;background:var(--border);color:var(--white);display:grid;place-items:center;margin:0 auto 6px;font-size:0.8rem;font-weight:600; }
+    .post-step.active .step-n { background:var(--teal); }
+    .post-step.done .step-n { background:var(--navy); }
+
+    .section-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:28px; margin-bottom:20px; }
+    .section-card h3 { font-family:'Playfair Display',serif; font-size:1.15rem; color:var(--navy-dark); margin-bottom:4px; }
+    .section-card .section-sub { font-size:0.82rem; color:var(--muted); margin-bottom:20px; }
+
+    /* Type selector */
+    .type-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:4px; }
+    .type-btn {
+      border:1.5px solid var(--border); border-radius:var(--radius-sm);
+      padding:14px 12px; text-align:center; cursor:pointer; transition:all .2s; background:var(--white);
+    }
+    .type-btn.selected { border-color:var(--teal); background:var(--teal-light); }
+    .type-btn .type-icon { font-size:1.5rem; margin-bottom:6px; }
+    .type-btn h5 { font-size:0.82rem; font-weight:600; color:var(--navy-dark); margin-bottom:2px; }
+    .type-btn p { font-size:0.72rem; color:var(--muted); }
+
+    /* Upload area */
+    .upload-area {
+      border:2px dashed var(--border); border-radius:var(--radius-sm);
+      padding:36px; text-align:center; cursor:pointer;
+      transition:border-color .2s, background .2s; background:var(--cream);
+    }
+    .upload-area:hover { border-color:var(--teal); background:var(--teal-light); }
+    .upload-area .upload-icon { font-size:2rem; margin-bottom:10px; }
+    .upload-area h5 { font-size:0.9rem; font-weight:600; color:var(--navy-dark); margin-bottom:4px; }
+    .upload-area p { font-size:0.78rem; color:var(--muted); }
+    .upload-preview { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .upload-thumb { width:80px;height:80px;border-radius:10px;display:grid;place-items:center;font-size:1.5rem;position:relative;cursor:pointer; }
+    .upload-thumb .remove { position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:0.7rem;display:grid;place-items:center; }
+
+    /* Amenities checkbox grid */
+    .amenities-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .amenity-check {
+      display:flex; align-items:center; gap:8px;
+      border:1.5px solid var(--border); border-radius:10px;
+      padding:10px 12px; cursor:pointer; transition:all .2s; background:var(--white);
+    }
+    .amenity-check input { accent-color:var(--teal); }
+    .amenity-check label { font-size:0.82rem; cursor:pointer; }
+    .amenity-check:has(input:checked) { border-color:var(--teal); background:var(--teal-light); }
+
+    /* Gender preference */
+    .gender-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .gender-btn { border:1.5px solid var(--border); border-radius:10px; padding:12px; text-align:center; cursor:pointer; transition:all .2s; background:var(--white); }
+    .gender-btn.selected { border-color:var(--teal); background:var(--teal-light); }
+    .gender-btn .g-icon { font-size:1.4rem; margin-bottom:4px; }
+    .gender-btn p { font-size:0.78rem; font-weight:500; color:var(--navy-dark); }
+
+    /* Preview box */
+    .preview-card { background:linear-gradient(135deg,var(--navy),var(--teal)); border-radius:var(--radius); padding:28px; color:#fff; margin-bottom:20px; }
+    .preview-card h4 { font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:6px; }
+    .preview-card .preview-loc { font-size:0.85rem; opacity:.7; margin-bottom:16px; }
+    .preview-details { display:flex; gap:24px; flex-wrap:wrap; }
+    .preview-detail { font-size:0.82rem; opacity:.8; }
+    .preview-detail strong { display:block; font-size:1.05rem; opacity:1; margin-bottom:2px; }
+
+    .form-footer { display:flex; justify-content:space-between; align-items:center; padding-top:8px; }
+    .char-count { font-size:0.78rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<div class="post-page">
+  <span class="eyebrow fade-up">I Have a Flat</span>
+  <h1 style="font-size:2rem;color:var(--navy-dark);margin-bottom:6px;" class="fade-up">Post Your Flat</h1>
+  <p style="color:var(--muted);font-size:0.9rem;margin-bottom:28px;" class="fade-up">Fill in the details below. Your contact info stays private—only your Platform ID is shared.</p>
+
+  <div class="post-steps fade-up">
+    <div class="post-step active" id="pstep1"><div class="step-n">1</div>Basic Info</div>
+    <div class="post-step" id="pstep2"><div class="step-n">2</div>Amenities</div>
+    <div class="post-step" id="pstep3"><div class="step-n">3</div>Photos</div>
+    <div class="post-step" id="pstep4"><div class="step-n">4</div>Preview</div>
+  </div>
+
+  <!-- STEP 1: BASIC INFO -->
+  <div id="postStep1">
+    <div class="section-card fade-up">
+      <h3>Flat Type</h3>
+      <p class="section-sub">What kind of accommodation are you listing?</p>
+      <div class="type-grid">
+        <div class="type-btn selected" onclick="selectType(this)"><div class="type-icon">🛏️</div><h5>Single Room</h5><p>Private room in shared flat</p></div>
+        <div class="type-btn" onclick="selectType(this)"><div class="type-icon">🏠</div><h5>Shared Room</h5><p>Share a room with others</p></div>
+        <div class="type-btn" onclick="selectType(this)"><div class="type-icon">🏢</div><h5>Full Flat</h5><p>Entire flat for rent</p></div>
+        <div class="type-btn" onclick="selectType(this)"><div class="type-icon">🏨</div><h5>PG / Hostel</h5><p>Paying guest accommodation</p></div>
+      </div>
+    </div>
+
+    <div class="section-card fade-up delay-1">
+      <h3>Flat Details</h3>
+      <p class="section-sub">Tell us about your property</p>
+      <div class="form-group"><label class="form-label">Listing Title</label><input type="text" class="form-control" placeholder="e.g. Furnished Studio Near Hinjewadi Tech Park" id="listingTitle" oninput="document.getElementById('titleCount').textContent=this.value.length+'/80'" required/><div style="display:flex;justify-content:space-between;"><div class="form-hint">Be descriptive and specific</div><span class="char-count" id="titleCount">0/80</span></div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Monthly Rent (₹)</label><input type="number" class="form-control" placeholder="8500" id="listingRent" required/></div>
+        <div class="form-group"><label class="form-label">Security Deposit (₹)</label><input type="number" class="form-control" placeholder="17000"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">BHK Type</label><select class="form-control"><option>1 BHK</option><option>2 BHK</option><option>3 BHK</option><option>Studio</option><option>PG Room</option></select></div>
+        <div class="form-group"><label class="form-label">Floor</label><select class="form-control"><option>Ground Floor</option><option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option><option>4th+ Floor</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Full Address</label><input type="text" class="form-control" placeholder="Building name, street, area…" required/></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">City</label><select class="form-control"><option>Mumbai</option><option>Pune</option><option>Bengaluru</option><option>Hyderabad</option><option>Delhi</option><option>Chennai</option></select></div>
+        <div class="form-group"><label class="form-label">Pincode</label><input type="text" class="form-control" placeholder="411057"/></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="4" placeholder="Describe the flat, neighbourhood, nearby facilities…" oninput="document.getElementById('descCount').textContent=this.value.length+'/500'"></textarea>
+        <div style="display:flex;justify-content:flex-end;"><span class="char-count" id="descCount">0/500</span></div>
+      </div>
+    </div>
+
+    <div class="section-card fade-up delay-2">
+      <h3>Preferred Flatmate</h3>
+      <p class="section-sub">Who are you looking to share with?</p>
+      <div class="form-group">
+        <label class="form-label">Gender Preference</label>
+        <div class="gender-grid">
+          <div class="gender-btn selected" onclick="selectGender(this)"><div class="g-icon">👨</div><p>Boys Only</p></div>
+          <div class="gender-btn" onclick="selectGender(this)"><div class="g-icon">👩</div><p>Girls Only</p></div>
+          <div class="gender-btn" onclick="selectGender(this)"><div class="g-icon">🤝</div><p>Any Gender</p></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Vacancy Count</label><select class="form-control"><option>1</option><option>2</option><option>3</option><option>4+</option></select></div>
+        <div class="form-group"><label class="form-label">Available From</label><input type="date" class="form-control"/></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="goPostStep(2)">Next: Amenities →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: AMENITIES -->
+  <div id="postStep2" style="display:none;">
+    <div class="section-card fade-up">
+      <h3>Amenities & Facilities</h3>
+      <p class="section-sub">Select all that apply to your flat</p>
+      <div class="amenities-grid">
+        <div class="amenity-check"><input type="checkbox" id="a1" checked/><label for="a1">📶 WiFi</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a2"/><label for="a2">❄️ AC</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a3"/><label for="a3">🚗 Parking</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a4"/><label for="a4">🧺 Laundry</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a5"/><label for="a5">🏋️ Gym</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a6"/><label for="a6">🛗 Lift</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a7"/><label for="a7">🔒 Security</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a8"/><label for="a8">🍳 Kitchen</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a9"/><label for="a9">🛁 Attached Bath</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a10"/><label for="a10">🐾 Pet Friendly</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a11"/><label for="a11">🪑 Furnished</label></div>
+        <div class="amenity-check"><input type="checkbox" id="a12"/><label for="a12">🌞 Power Backup</label></div>
+      </div>
+    </div>
+    <div class="section-card fade-up delay-1">
+      <h3>House Rules</h3>
+      <p class="section-sub">Set expectations upfront</p>
+      <div class="amenities-grid">
+        <div class="amenity-check"><input type="checkbox" id="r1"/><label for="r1">🚭 No Smoking</label></div>
+        <div class="amenity-check"><input type="checkbox" id="r2"/><label for="r2">🍺 No Alcohol</label></div>
+        <div class="amenity-check"><input type="checkbox" id="r3"/><label for="r3">🌙 Early Curfew</label></div>
+        <div class="amenity-check"><input type="checkbox" id="r4"/><label for="r4">🍖 Non-Veg OK</label></div>
+        <div class="amenity-check"><input type="checkbox" id="r5"/><label for="r5">👥 No Guests</label></div>
+        <div class="amenity-check"><input type="checkbox" id="r6"/><label for="r6">🧹 Cleanliness</label></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:space-between;">
+      <button class="btn btn-outline" onclick="goPostStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goPostStep(3)">Next: Photos →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: PHOTOS -->
+  <div id="postStep3" style="display:none;">
+    <div class="section-card fade-up">
+      <h3>Upload Photos</h3>
+      <p class="section-sub">Add up to 8 photos. First photo will be the cover image.</p>
+      <div class="upload-area" onclick="showToast('Photo upload ready (connect backend)')">
+        <div class="upload-icon">📸</div>
+        <h5>Click to upload or drag & drop</h5>
+        <p>JPG, PNG up to 5MB each · Max 8 photos</p>
+      </div>
+      <div class="upload-preview" id="photoPreview">
+        <div class="upload-thumb" style="background:linear-gradient(135deg,#d4e1eb,#9bbcce);" onclick="showToast('Remove photo')">🛋️<span class="remove">×</span></div>
+        <div class="upload-thumb" style="background:linear-gradient(135deg,#e8d5c0,#c8a97a);" onclick="showToast('Remove photo')">🪴<span class="remove">×</span></div>
+        <div class="upload-thumb" style="background:var(--border);display:flex;align-items:center;justify-content:center;border:2px dashed var(--muted);" onclick="showToast('Add more photos')">+</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:space-between;">
+      <button class="btn btn-outline" onclick="goPostStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goPostStep(4)">Preview Listing →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: PREVIEW -->
+  <div id="postStep4" style="display:none;">
+    <div class="preview-card fade-up">
+      <h4 id="previewTitle">Furnished Studio Near Tech Park</h4>
+      <div class="preview-loc">📍 Hinjewadi, Pune · 411057</div>
+      <div class="preview-details">
+        <div class="preview-detail"><strong>₹8,500</strong>/month</div>
+        <div class="preview-detail"><strong>Single Room</strong>Type</div>
+        <div class="preview-detail"><strong>Boys Only</strong>Preference</div>
+        <div class="preview-detail"><strong>1 Vacancy</strong>Available</div>
+      </div>
+    </div>
+    <div class="section-card fade-up delay-1" style="text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🔐</div>
+      <h3 style="margin-bottom:8px;">Privacy Assured</h3>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:20px;">Your mobile number and personal details will never be shared publicly. Interested flatmates will contact you through your <strong>Platform ID</strong> only.</p>
+      <div style="background:var(--cream);border-radius:12px;padding:16px;margin-bottom:20px;">
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Your Platform ID</div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--navy);letter-spacing:2px;">FM-2024-8847</div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="submitListing()" style="max-width:320px;">🚀 Publish Listing</button>
+    </div>
+    <button class="btn btn-outline" style="margin-top:12px;" onclick="goPostStep(3)">← Edit Photos</button>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/components.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  function selectType(el){document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');}
+  function selectGender(el){document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('selected'));el.classList.add('selected');}
+  function goPostStep(n){
+    [1,2,3,4].forEach(i=>{
+      document.getElementById('postStep'+i).style.display=i===n?'':'none';
+      const s=document.getElementById('pstep'+i);
+      s.classList.toggle('active',i===n);
+      s.classList.toggle('done',i<n);
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function submitListing(){
+    const title=document.getElementById('listingTitle').value||'Furnished Studio Near Tech Park';
+    showToast('Listing "'+title+'" published! 🎉');
+    setTimeout(()=>window.location.href='browse.html',2000);
+  }
+</script>
+</body>
+</html>

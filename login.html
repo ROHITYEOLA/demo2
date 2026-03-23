@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Login – FlatMate</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { display:flex; flex-direction:column; min-height:100vh; }
+    .auth-page {
+      flex:1; display:grid; grid-template-columns:1fr 1fr; min-height:calc(100vh - 64px);
+    }
+    .auth-left {
+      background: var(--navy);
+      padding: 60px 48px;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content:''; position:absolute; top:-80px; right:-80px;
+      width:300px; height:300px; border-radius:50%;
+      background:rgba(255,255,255,0.04);
+    }
+    .auth-left::after {
+      content:''; position:absolute; bottom:-100px; left:-60px;
+      width:350px; height:350px; border-radius:50%;
+      background:rgba(42,127,165,0.12);
+    }
+    .auth-left-content { position:relative; z-index:1; }
+    .auth-left h2 { color:#fff; font-size:2.4rem; line-height:1.15; margin-bottom:16px; }
+    .auth-left h2 em { color: rgba(42,127,165,0.9); font-style:italic; }
+    .auth-left p { color:rgba(255,255,255,0.6); font-size:0.95rem; line-height:1.7; margin-bottom:36px; }
+    .auth-feature { display:flex; align-items:flex-start; gap:12px; margin-bottom:20px; }
+    .auth-feature-icon {
+      width:36px; height:36px; border-radius:10px;
+      background:rgba(255,255,255,0.1); display:grid; place-items:center; flex-shrink:0;
+    }
+    .auth-feature-icon svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:1.8; }
+    .auth-feature-text h5 { color:#fff; font-size:0.88rem; font-weight:600; margin-bottom:2px; }
+    .auth-feature-text p { color:rgba(255,255,255,0.5); font-size:0.8rem; margin:0; }
+
+    .auth-right {
+      background: var(--cream); padding: 60px 48px;
+      display: flex; flex-direction:column; justify-content:center; align-items:center;
+    }
+    .auth-form-wrap { width:100%; max-width:380px; }
+    .auth-form-wrap h1 { font-size:1.9rem; color:var(--navy-dark); margin-bottom:6px; }
+    .auth-form-wrap .auth-sub { font-size:0.9rem; color:var(--muted); margin-bottom:32px; }
+    .auth-form-wrap .auth-sub a { color:var(--teal); text-decoration:none; font-weight:500; }
+    .password-wrap { position:relative; }
+    .password-wrap .form-control { padding-right: 44px; }
+    .password-toggle {
+      position:absolute; right:14px; top:50%; transform:translateY(-50%);
+      background:none; border:none; cursor:pointer; padding:0;
+      color:var(--muted);
+    }
+    .password-toggle svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; }
+    .forgot-link { font-size:0.82rem; color:var(--teal); text-decoration:none; display:block; text-align:right; margin-top:-10px; margin-bottom:20px; }
+    .divider-or { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--muted); font-size:0.82rem; }
+    .divider-or::before, .divider-or::after { content:''; flex:1; height:1px; background:var(--border); }
+    .social-btn {
+      width:100%; padding:11px; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+      background:var(--white); font-family:'DM Sans',sans-serif; font-size:0.9rem;
+      color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .social-btn:hover { border-color:var(--teal); box-shadow: 0 0 0 3px rgba(42,127,165,0.1); }
+    .social-btn img { width:18px; height:18px; }
+
+    @media(max-width:768px){
+      .auth-page { grid-template-columns:1fr; }
+      .auth-left { display:none; }
+      .auth-right { padding:40px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<div class="auth-page">
+  <!-- LEFT PANEL -->
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <h2>Welcome<br>back to<br><em>FlatMate.</em></h2>
+      <p>Your perfect flatmate is waiting. Log in to continue your search or manage your listings.</p>
+      <div class="auth-feature">
+        <div class="auth-feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="auth-feature-text"><h5>100% Verified Users</h5><p>Every user goes through identity verification</p></div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feature-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="auth-feature-text"><h5>Secure Private Chat</h5><p>Communicate without exposing your number</p></div>
+      </div>
+      <div class="auth-feature">
+        <div class="auth-feature-icon"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+        <div class="auth-feature-text"><h5>Smart Matching</h5><p>Filters based on lifestyle & preferences</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-right">
+    <div class="auth-form-wrap fade-up">
+      <h1>Sign In</h1>
+      <p class="auth-sub">Don't have an account? <a href="register.html">Sign up free</a></p>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" placeholder="you@example.com" id="loginEmail" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-wrap">
+          <input type="password" class="form-control" placeholder="Enter your password" id="loginPass" required/>
+          <button class="password-toggle" onclick="togglePassword('loginPass', this)">
+            <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <a href="#" class="forgot-link">Forgot password?</a>
+
+      <button class="btn btn-primary btn-full" onclick="handleLogin()">Sign In</button>
+
+      <div class="divider-or">or continue with</div>
+      <button class="social-btn" onclick="showToast('Google login coming soon!','success')">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/components.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+  function handleLogin() {
+    const email = document.getElementById('loginEmail').value;
+    const pass = document.getElementById('loginPass').value;
+    if (!email || !pass) { showToast('Please fill in all fields.','error'); return; }
+    showToast('Logging you in…');
+    setTimeout(() => window.location.href = 'browse.html', 1400);
+  }
+</script>
+</body>
+</html>

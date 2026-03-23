@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Flat Detail – FlatMate</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .detail-page { max-width:1200px; margin:0 auto; padding:40px 5% 80px; display:grid; grid-template-columns:1fr 340px; gap:32px; align-items:start; }
+    /* IMAGE GALLERY */
+    .gallery { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:260px 140px; gap:10px; border-radius:var(--radius); overflow:hidden; margin-bottom:28px; }
+    .gallery-main { grid-row:span 2; background:linear-gradient(145deg,#c8a97a,#7a5230); display:flex;align-items:center;justify-content:center;font-size:4rem;cursor:pointer; }
+    .gallery-thumb { background:linear-gradient(145deg,#ccdee8,#7aabcc); display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;transition:opacity .2s; }
+    .gallery-thumb:hover{opacity:.85;}
+    .gallery-more { position:relative; background:linear-gradient(145deg,#2a7fa5,#1a3557); display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer; }
+    .gallery-more-label { position:absolute;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.9rem;font-weight:600; }
+
+    /* DETAIL META */
+    .detail-meta-row { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+    .detail-title { font-size:clamp(1.4rem,3vw,2rem); color:var(--navy-dark); margin-bottom:6px; }
+    .detail-loc { font-size:0.88rem; color:var(--muted); display:flex; align-items:center; gap:4px; }
+    .detail-loc svg { width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2; }
+    .detail-price-big { font-size:1.8rem; font-weight:700; color:var(--navy); white-space:nowrap; }
+    .detail-price-big span { font-size:0.85rem; font-weight:400; color:var(--muted); }
+
+    /* INFO CHIPS */
+    .detail-chips { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    .detail-chip { background:var(--white); border:1px solid var(--border); border-radius:99px; padding:6px 14px; font-size:0.8rem; display:flex; align-items:center; gap:6px; color:var(--text); }
+    .detail-chip svg { width:13px;height:13px;stroke:var(--teal);fill:none;stroke-width:2; }
+
+    /* TABS */
+    .detail-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:24px; }
+    .tab-btn { padding:10px 18px; font-size:0.85rem; font-weight:500; color:var(--muted); border-bottom:2px solid transparent; cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif; background:none; border-left:none;border-right:none;border-top:none; }
+    .tab-btn.active { color:var(--navy); border-color:var(--teal); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    .detail-desc { font-size:0.9rem; line-height:1.8; color:var(--muted); margin-bottom:24px; }
+    .amenities-list { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .amenity-item { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text); }
+    .amenity-dot { width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0; }
+
+    /* RULES */
+    .rules-list { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .rule-item { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text); background:var(--cream); border-radius:8px; padding:8px 12px; }
+
+    /* SIDEBAR CARD */
+    .detail-sidebar { position:sticky; top:80px; }
+    .contact-card { background:var(--white); border:1px solid var(--border); border-radius:var(--radius); padding:24px; }
+    .contact-card h4 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--navy-dark); margin-bottom:16px; }
+    .platform-id-box { background:var(--cream); border-radius:var(--radius-sm); padding:14px; text-align:center; margin-bottom:20px; }
+    .platform-id-box .pid-label { font-size:0.72rem; color:var(--muted); margin-bottom:4px; }
+    .platform-id-box .pid { font-size:1.4rem; font-weight:700; color:var(--navy); letter-spacing:2px; }
+    .platform-id-box .pid-note { font-size:0.72rem; color:var(--muted); margin-top:4px; }
+    .approval-steps { margin:16px 0; }
+    .approval-step { display:flex; gap:12px; margin-bottom:14px; }
+    .approval-step-num { width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:0.72rem;display:grid;place-items:center;flex-shrink:0;margin-top:2px; }
+    .approval-step-text h6 { font-size:0.82rem; font-weight:600; color:var(--navy-dark); }
+    .approval-step-text p { font-size:0.75rem; color:var(--muted); }
+    .privacy-note { display:flex; align-items:flex-start; gap:8px; background:rgba(42,127,165,0.06); border-radius:10px; padding:12px; margin-top:16px; font-size:0.76rem; color:var(--muted); line-height:1.6; }
+    .privacy-note svg { width:14px;height:14px;stroke:var(--teal);fill:none;stroke-width:1.8;flex-shrink:0;margin-top:1px; }
+
+    @media(max-width:900px){
+      .detail-page{grid-template-columns:1fr;}
+      .detail-sidebar{position:static;}
+      .gallery{grid-template-columns:1fr 1fr;grid-template-rows:200px 120px;}
+      .gallery-main{grid-row:span 1;grid-column:span 2;}
+      .amenities-list{grid-template-columns:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+
+<!-- BREADCRUMB -->
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:12px 5%;">
+  <div style="max-width:1200px;margin:0 auto;font-size:0.8rem;color:var(--muted);">
+    <a href="index.html" style="color:var(--muted);text-decoration:none;">Home</a> ›
+    <a href="browse.html" style="color:var(--muted);text-decoration:none;"> Browse</a> ›
+    <span style="color:var(--navy);"> Furnished Studio Near Tech Park</span>
+  </div>
+</div>
+
+<div class="detail-page">
+  <!-- MAIN -->
+  <div class="detail-main">
+    <!-- GALLERY -->
+    <div class="gallery fade-up">
+      <div class="gallery-main">🛋️</div>
+      <div class="gallery-thumb">🪴</div>
+      <div class="gallery-more"><span>🏠</span><div class="gallery-more-label">+4 Photos</div></div>
+    </div>
+
+    <div class="detail-meta-row fade-up">
+      <div>
+        <h1 class="detail-title">Furnished Studio Near Tech Park</h1>
+        <div class="detail-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Hinjewadi, Pune · 411057</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="detail-price-big">₹8,500 <span>/month</span></div>
+        <div style="font-size:0.78rem;color:var(--muted);">+ ₹17,000 deposit</div>
+      </div>
+    </div>
+
+    <div class="detail-chips fade-up">
+      <div class="detail-chip"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Studio · 1 BHK</div>
+      <div class="detail-chip"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>1 Vacancy · Boys Only</div>
+      <div class="detail-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Available from Apr 1, 2024</div>
+      <div class="detail-chip"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>4.8 · 12 reviews</div>
+      <span class="badge badge-green">✓ Verified Listing</span>
+    </div>
+
+    <!-- TABS -->
+    <div class="detail-tabs fade-up">
+      <button class="tab-btn active" onclick="switchTab('desc',this)">Description</button>
+      <button class="tab-btn" onclick="switchTab('amenities',this)">Amenities</button>
+      <button class="tab-btn" onclick="switchTab('rules',this)">House Rules</button>
+      <button class="tab-btn" onclick="switchTab('map',this)">Location</button>
+    </div>
+
+    <div id="tab-desc" class="tab-content active fade-up">
+      <p class="detail-desc">This cozy, fully furnished studio is ideal for working professionals seeking a quiet, comfortable space near Hinjewadi IT Park. The flat is located on the 3rd floor of a gated residential complex with 24/7 security. Everything you need is within walking distance—metro bus stop 200m away, grocery store, and multiple food joints.</p>
+      <p class="detail-desc">The room comes with a queen-size bed, wardrobe, study table, and attached western bathroom. High-speed broadband WiFi (200 Mbps) and a shared modular kitchen are included in the rent.</p>
+      <div style="background:var(--cream);border-radius:var(--radius-sm);padding:16px;margin-top:8px;">
+        <h4 style="font-size:0.9rem;color:var(--navy-dark);margin-bottom:8px;">Included in Rent</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-teal">WiFi</span><span class="badge badge-teal">Water</span><span class="badge badge-teal">Society Maintenance</span><span class="badge badge-teal">Cleaning (2x/week)</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-amenities" class="tab-content fade-up">
+      <div class="amenities-list">
+        <div class="amenity-item"><div class="amenity-dot"></div>High-Speed WiFi</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Air Conditioning</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Attached Bathroom</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Furnished Room</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Shared Kitchen</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Washing Machine</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>24/7 Security</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>CCTV</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Power Backup</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Parking (2-Wheeler)</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Lift Access</div>
+        <div class="amenity-item"><div class="amenity-dot"></div>Terrace Access</div>
+      </div>
+    </div>
+
+    <div id="tab-rules" class="tab-content fade-up">
+      <div class="rules-list">
+        <div class="rule-item">🚭 No Smoking inside flat</div>
+        <div class="rule-item">🌙 Entry before 11 PM preferred</div>
+        <div class="rule-item">🧹 Keep common areas clean</div>
+        <div class="rule-item">🍖 Non-veg cooking allowed</div>
+        <div class="rule-item">🐾 No pets allowed</div>
+        <div class="rule-item">👥 No overnight guests</div>
+      </div>
+    </div>
+
+    <div id="tab-map" class="tab-content fade-up">
+      <div style="background:linear-gradient(135deg,var(--cream),#d4e1eb);border-radius:var(--radius-sm);height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:0.9rem;gap:8px;">
+        <span style="font-size:2rem;">🗺️</span>
+        <p>Hinjewadi, Pune · Phase 1</p>
+        <a href="#" style="color:var(--teal);font-size:0.82rem;text-decoration:none;" onclick="showToast('Opening map…')">View on Google Maps →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="detail-sidebar">
+    <div class="contact-card fade-up">
+      <h4>Interested in this flat?</h4>
+      <div class="platform-id-box">
+        <div class="pid-label">Posted by Platform ID</div>
+        <div class="pid">FM-2024-1142</div>
+        <div class="pid-note">Personal details are never shared</div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-bottom:10px;" onclick="showToast('Opening chat with FM-2024-1142…');setTimeout(()=>window.location.href='chat.html',1000)">💬 Start Chat</button>
+      <button class="btn btn-outline btn-full" onclick="handleApprove()" >✅ Express Interest</button>
+      <div class="approval-steps" style="margin-top:20px;">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--navy-dark);margin-bottom:10px;">How approval works</div>
+        <div class="approval-step"><div class="approval-step-num">1</div><div class="approval-step-text"><h6>You express interest</h6><p>Click the button above</p></div></div>
+        <div class="approval-step"><div class="approval-step-num">2</div><div class="approval-step-text"><h6>Owner reviews</h6><p>Owner approves or declines</p></div></div>
+        <div class="approval-step"><div class="approval-step-num">3</div><div class="approval-step-text"><h6>Mutual approval</h6><p>FlatMate team contacts both parties</p></div></div>
+      </div>
+      <div class="privacy-note">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Your personal number and contact details are never shared. All communication happens through the FlatMate platform.
+      </div>
+    </div>
+    <div style="margin-top:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;">
+      <div style="font-size:0.82rem;font-weight:600;color:var(--navy-dark);margin-bottom:12px;">Similar Listings</div>
+      <a href="#" style="display:block;text-decoration:none;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div style="font-size:0.82rem;font-weight:500;color:var(--navy-dark);">Studio · Kharadi, Pune</div>
+        <div style="font-size:0.78rem;color:var(--muted);">₹9,000/month · Boys Only</div>
+      </a>
+      <a href="#" style="display:block;text-decoration:none;">
+        <div style="font-size:0.82rem;font-weight:500;color:var(--navy-dark);">1BHK · Wakad, Pune</div>
+        <div style="font-size:0.78rem;color:var(--muted);">₹10,500/month · Any Gender</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/components.js"></script>
+<script src="js/animations.js"></script>
+<script>
+  function switchTab(id, btn){
+    document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function handleApprove(){
+    showToast('Interest expressed! Owner will review your profile. 🎉');
+  }
+</script>
+</body>
+</html>

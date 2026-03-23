@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FlatMate – Find Your Perfect Match</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ── HERO ── */
+    .hero {
+      max-width: 1200px; margin: 0 auto;
+      padding: 80px 5% 60px;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 60px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 99px; padding: 5px 14px;
+      font-size: 0.72rem; font-weight: 600;
+      color: var(--teal); letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.08; color: var(--navy-dark); margin-bottom: 18px;
+    }
+    .hero h1 em { font-style: italic; color: var(--teal); }
+    .hero p { font-size: 1rem; line-height: 1.75; color: var(--muted); max-width: 400px; margin-bottom: 30px; }
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Hero image mosaic */
+    .hero-mosaic {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 200px 200px;
+      gap: 12px;
+    }
+    .mosaic-card {
+      border-radius: 14px; overflow: hidden;
+      position: relative; cursor: pointer;
+    }
+    .mosaic-card:first-child { grid-row: span 2; }
+    .mosaic-card .bg {
+      width: 100%; height: 100%;
+      transition: transform .4s ease;
+    }
+    .mosaic-card:hover .bg { transform: scale(1.05); }
+    .mosaic-card .bg.m1 { background: linear-gradient(145deg,#c8a97a,#7a5230); }
+    .mosaic-card .bg.m2 { background: linear-gradient(145deg,#ccdee8,#7aabcc); }
+    .mosaic-card .bg.m3 { background: linear-gradient(145deg,#2a7fa5,#1a3557); }
+    .mosaic-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 12px; color: #fff; font-size: 0.78rem; font-weight: 500;
+      background: linear-gradient(to top, rgba(10,20,35,.6) 0%, transparent 100%);
+      opacity: 0; transition: opacity .3s;
+    }
+    .mosaic-card:hover .mosaic-label { opacity: 1; }
+    .mosaic-icon { font-size: 2.5rem; display: flex; align-items: center; justify-content: center; }
+
+    /* ── SEARCH ── */
+    .search-wrap { max-width: 1200px; margin: 0 auto; padding: 0 5% 56px; }
+    .search-box {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 12px 12px 22px;
+    }
+    .search-box svg { width: 17px; height: 17px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .search-box input {
+      flex: 1; border: none; outline: none;
+      font-family: 'DM Sans',sans-serif; font-size: 0.92rem; color: var(--text); background: transparent;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-sep { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+    .search-box select {
+      border: none; outline: none; font-family: 'DM Sans',sans-serif;
+      font-size: 0.88rem; color: var(--muted); background: transparent; cursor: pointer; padding: 0 6px;
+    }
+    .search-box button {
+      background: var(--teal); color: var(--white); border: none;
+      border-radius: 12px; padding: 10px 22px; font-size: 0.88rem;
+      font-weight: 500; cursor: pointer; transition: background .2s; white-space: nowrap;
+      font-family: 'DM Sans',sans-serif;
+    }
+    .search-box button:hover { background: #1f6a8a; }
+
+    /* ── STATS ── */
+    .stats-bar {
+      background: var(--white);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 24px 5%;
+    }
+    .stats-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; gap: 64px; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-family: 'Playfair Display',serif; font-size: 2rem; color: var(--navy); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── FEATURES ── */
+    .features { padding: 80px 5%; }
+    .features-inner { max-width: 1200px; margin: 0 auto; }
+    .features-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 44px; gap: 40px;
+    }
+    .features-desc { max-width: 300px; font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
+    .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .feat-card {
+      border-radius: var(--radius); padding: 32px 28px;
+      border: 1px solid var(--border); background: var(--white);
+      transition: box-shadow .25s, transform .25s;
+    }
+    .feat-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+    .feat-card.dark { background: var(--navy); border-color: var(--navy); color: var(--white); }
+    .feat-card.amber { background: var(--amber); border-color: var(--amber); color: var(--white); }
+    .feat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--teal-light); display: grid; place-items: center; margin-bottom: 20px;
+    }
+    .feat-card.dark .feat-icon, .feat-card.amber .feat-icon { background: rgba(255,255,255,0.15); }
+    .feat-icon svg { width: 20px; height: 20px; stroke: var(--teal); fill: none; stroke-width: 1.8; }
+    .feat-card.dark .feat-icon svg, .feat-card.amber .feat-icon svg { stroke: #fff; }
+    .feat-card h3 { font-family: 'Playfair Display',serif; font-size: 1.05rem; margin-bottom: 10px; color: var(--navy-dark); }
+    .feat-card.dark h3, .feat-card.amber h3 { color: var(--white); }
+    .feat-card p { font-size: 0.875rem; line-height: 1.65; color: var(--muted); }
+    .feat-card.dark p, .feat-card.amber p { color: rgba(255,255,255,0.72); }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--white); padding: 80px 5%; }
+    .how-inner { max-width: 1200px; margin: 0 auto; }
+    .how h2, .how .eyebrow { text-align: center; }
+    .how-sub { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 10px 0 52px; }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .step {
+      text-align: center; padding: 36px 24px;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .step-num {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--navy); color: #fff;
+      font-family: 'Playfair Display',serif; font-size: 1.1rem;
+      display: grid; place-items: center; margin: 0 auto 20px;
+    }
+    .step h4 { font-size: 1rem; font-weight: 600; color: var(--navy-dark); margin-bottom: 8px; }
+    .step p { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── LISTINGS PREVIEW ── */
+    .listings { padding: 80px 5%; }
+    .listings-inner { max-width: 1200px; margin: 0 auto; }
+    .listings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .listings-head a { font-size: 0.9rem; color: var(--teal); text-decoration: none; font-weight: 500; }
+    .listing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .listing-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; transition: box-shadow .25s, transform .25s; cursor: pointer; }
+    .listing-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+    .listing-img { height: 180px; position: relative; overflow: hidden; }
+    .listing-img .ph { width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.6rem; }
+    .listing-img .ph.l1 { background: linear-gradient(135deg,#d4e1eb,#9bbcce); }
+    .listing-img .ph.l2 { background: linear-gradient(135deg,#e8d5c0,#c8a97a); }
+    .listing-img .ph.l3 { background: linear-gradient(135deg,#c5d8c8,#7aac80); }
+    .listing-badge { position:absolute;top:12px;left:12px;background:var(--white);border-radius:99px;padding:4px 10px;font-size:0.72rem;font-weight:600;color:var(--navy); }
+    .listing-body { padding: 18px; }
+    .listing-title { font-weight: 600; font-size: 0.95rem; color: var(--navy-dark); margin-bottom: 4px; }
+    .listing-loc { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 4px; }
+    .listing-loc svg { width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2; }
+    .listing-meta { display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border); }
+    .listing-price { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .listing-price span { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { background: var(--cream); padding: 80px 5%; }
+    .test-inner { max-width: 1200px; margin: 0 auto; }
+    .test-inner h2 { text-align: center; margin-bottom: 48px; }
+    .test-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .test-main { background: var(--white); border-radius: var(--radius); padding: 36px; border: 1px solid var(--border); }
+    .test-main blockquote { font-family: 'Playfair Display',serif; font-size: 1.1rem; font-style: italic; line-height: 1.65; color: var(--navy-dark); margin-bottom: 22px; }
+    .test-author { display:flex;align-items:center;gap:12px; }
+    .test-name { font-weight: 600; font-size: 0.9rem; color: var(--navy-dark); }
+    .test-role { font-size: 0.78rem; color: var(--muted); }
+    .test-small-col { display: flex; flex-direction: column; gap: 14px; }
+    .test-small { background: var(--white); border-radius: var(--radius); padding: 22px; border: 1px solid var(--border); }
+    .test-small blockquote { font-size: 0.875rem; line-height: 1.65; color: var(--muted); font-style: italic; margin-bottom: 12px; }
+    .stars { color: #f59e0b; font-size: 0.82rem; margin-bottom: 8px; }
+
+    /* ── CTA ── */
+    .cta { padding: 60px 5%; }
+    .cta-inner {
+      max-width: 1200px; margin: 0 auto;
+      background: var(--navy); border-radius: 26px;
+      padding: 68px 48px; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-inner::before { content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.04); }
+    .cta-inner::after { content:'';position:absolute;bottom:-80px;left:-40px;width:280px;height:280px;border-radius:50%;background:rgba(42,127,165,0.1); }
+    .cta-inner h2 { color:#fff;font-size:clamp(1.8rem,3.5vw,2.8rem);margin-bottom:14px;position:relative;z-index:1; }
+    .cta-inner p { color:rgba(255,255,255,0.65);font-size:0.95rem;margin-bottom:30px;position:relative;z-index:1; }
+    .cta-inner .btn { position:relative;z-index:1; }
+
+    @media (max-width:900px) {
+      .hero { grid-template-columns:1fr;gap:32px; }
+      .feat-grid, .steps, .listing-grid, .test-grid { grid-template-columns:1fr; }
+      .features-head { flex-direction:column;align-items:flex-start; }
+      .stats-inner { gap:32px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<!-- HERO -->
+<section>
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">✦ Urban Living Reimagined</div>
+      <h1>Find your <em>perfect</em><br>match, not just<br>a room.</h1>
+      <p>FlatMate uses intentional design and compatibility matching to help you find a home that feels like one.</p>
+      <div class="btn-group">
+        <a href="browse.html" class="btn btn-primary">Find a Flatmate</a>
+        <a href="post-listing.html" class="btn btn-outline">List Your Space</a>
+      </div>
+    </div>
+    <div class="hero-mosaic fade-up">
+      <div class="mosaic-card">
+        <div class="bg m1 mosaic-icon">🛋️</div>
+        <div class="mosaic-label">Cozy Studio, Pune</div>
+      </div>
+      <div class="mosaic-card">
+        <div class="bg m2 mosaic-icon">🏠</div>
+        <div class="mosaic-label">2BHK, Mumbai</div>
+      </div>
+      <div class="mosaic-card">
+        <div class="bg m3 mosaic-icon">🌿</div>
+        <div class="mosaic-label">Sharing Available</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <div class="search-box fade-up">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search by area, city or locality…"/>
+    <div class="search-sep"></div>
+    <select><option>Any Budget</option><option>Under ₹5,000</option><option>₹5,000–₹10,000</option><option>₹10,000–₹20,000</option><option>₹20,000+</option></select>
+    <div class="search-sep"></div>
+    <select><option>Any Type</option><option>Single Room</option><option>Shared Room</option><option>Full Flat</option></select>
+    <button onclick="window.location='browse.html'">Search</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat fade-up"><div class="stat-num" data-count="10000" data-suffix="+">10,000+</div><div class="stat-label">Happy Flatmates</div></div>
+    <div class="stat fade-up delay-1"><div class="stat-num" data-count="3500" data-suffix="+">3,500+</div><div class="stat-label">Active Listings</div></div>
+    <div class="stat fade-up delay-2"><div class="stat-num" data-count="50" data-suffix="+">50+</div><div class="stat-label">Cities Covered</div></div>
+    <div class="stat fade-up delay-3"><div class="stat-num">100%</div><div class="stat-label">Privacy Protected</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-inner">
+    <div class="features-head fade-up">
+      <div><span class="eyebrow">The Process</span><h2 class="section-title">Designed for Trust</h2></div>
+      <p class="features-desc">We've removed the friction from flat-hunting through curated matchmaking and verified identity checks.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card fade-up">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Verified Identity Profile</h3>
+        <p>Every user undergoes a mandatory identity check. No anonymous browsing, no ghosting—just real people looking for real connections.</p>
+      </div>
+      <div class="feat-card dark fade-up delay-1">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+        <h3>Smart Lifestyle Filters</h3>
+        <p>Early bird? Night owl? Pet lover? Find people who share your rhythm and lifestyle preferences.</p>
+      </div>
+      <div class="feat-card amber fade-up delay-2">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Secure Messaging</h3>
+        <p>Chat without sharing personal numbers until you're ready. Full privacy every step of the way.</p>
+      </div>
+      <div class="feat-card fade-up delay-3">
+        <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3>Digital Tenancy Guide</h3>
+        <p>Our digital concierge handles the boring stuff—standardized roommate agreements and easy deposit management.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <span class="eyebrow fade-up">Simple Process</span>
+    <h2 class="section-title fade-up">How It Works</h2>
+    <p class="how-sub fade-up">Three steps to your perfect home</p>
+    <div class="steps">
+      <div class="step fade-up"><div class="step-num">1</div><h4>Create Your Profile</h4><p>Sign up and complete your verified profile with preferences, lifestyle habits, and what you're looking for.</p></div>
+      <div class="step fade-up delay-1"><div class="step-num">2</div><h4>Browse & Connect</h4><p>Explore listings filtered by area, budget, and lifestyle. Message flatmates safely through our platform.</p></div>
+      <div class="step fade-up delay-2"><div class="step-num">3</div><h4>Approve & Move In</h4><p>Both parties approve the match. Our team finalizes the deal securely—no personal info shared.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LISTINGS PREVIEW -->
+<section class="listings">
+  <div class="listings-inner">
+    <div class="listings-head fade-up">
+      <div><span class="eyebrow">Featured Spaces</span><h2 class="section-title">Latest Listings</h2></div>
+      <a href="browse.html">View all listings →</a>
+    </div>
+    <div class="listing-grid">
+      <div class="listing-card fade-up" onclick="window.location='listing-detail.html'">
+        <div class="listing-img"><div class="ph l1">🛋️</div><span class="listing-badge">1 Sharing</span></div>
+        <div class="listing-body">
+          <div class="listing-title">Furnished Studio Near Tech Park</div>
+          <div class="listing-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Hinjewadi, Pune</div>
+          <div class="listing-meta"><div class="listing-price">₹8,500 <span>/month</span></div><span class="badge badge-teal">Boys Only</span></div>
+        </div>
+      </div>
+      <div class="listing-card fade-up delay-1" onclick="window.location='listing-detail.html'">
+        <div class="listing-img"><div class="ph l2">🏠</div><span class="listing-badge">2 Sharing</span></div>
+        <div class="listing-body">
+          <div class="listing-title">Spacious 2BHK with Balcony</div>
+          <div class="listing-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Andheri West, Mumbai</div>
+          <div class="listing-meta"><div class="listing-price">₹14,000 <span>/month</span></div><span class="badge badge-teal">Any Gender</span></div>
+        </div>
+      </div>
+      <div class="listing-card fade-up delay-2" onclick="window.location='listing-detail.html'">
+        <div class="listing-img"><div class="ph l3">🌿</div><span class="listing-badge">Single Room</span></div>
+        <div class="listing-body">
+          <div class="listing-title">Quiet Room in Gated Society</div>
+          <div class="listing-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Koramangala, Bengaluru</div>
+          <div class="listing-meta"><div class="listing-price">₹11,000 <span>/month</span></div><span class="badge badge-amber">Girls Only</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="test-inner">
+    <h2 class="section-title fade-up">Happy Flatmates</h2>
+    <div class="test-grid">
+      <div class="test-main fade-up">
+        <div class="stars">★★★★★</div>
+        <blockquote>"I was dreading the hunt for a new place. FlatMate matched me with Rohan based on our shared love for plants and quiet Sundays. It's been 6 months and feels like we've been friends for years."</blockquote>
+        <div class="test-author">
+          <div class="avatar avatar-md">V</div>
+          <div><div class="test-name">Vijay Pandey</div><div class="test-role">Designer at Studio Flow</div></div>
+        </div>
+      </div>
+      <div class="test-small-col">
+        <div class="test-small fade-up delay-1"><div class="stars">★★★★★</div><blockquote>"The verification process gave me so much peace of mind as a flat owner."</blockquote><div class="test-name">Rahul sharma <span style="font-weight:400;color:var(--muted)">· Flat Owner</span></div></div>
+        <div class="test-small fade-up delay-2"><div class="stars">★★★★★</div><blockquote>"Finally a platform that doesn't feel like a sketchy classifieds site. Beautiful UI, actually works!"</blockquote><div class="test-name">Manish Yadav <span style="font-weight:400;color:var(--muted)">· Tech Engineer</span></div></div>
+        <div class="test-small fade-up delay-3"><div class="stars">★★★★★</div><blockquote>"Found my flatmate within 3 days. Internal chat kept everything safe."</blockquote><div class="test-name">Priya S. <span style="font-weight:400;color:var(--muted)">· Graduate Student</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner fade-up">
+    <h2>Ready to find your<br>next home?</h2>
+    <p>Join over 10,000 users who have found their perfect living situation through FlatMate.</p>
+    <a href="register.html" class="btn btn-white">Start Searching</a>
+  </div>
+</section>
+
+<div id="footer-placeholder"></div>
+<script src="js/components.js"></script>
+<script src="js/animations.js"></script>
+</body>
+</html>
